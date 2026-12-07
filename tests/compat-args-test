@@ -313,5 +313,15 @@ exp_pass open DEV NAME --test-passphrase --tries 1
 exp_fail open DEV NAME --test-passphrase --tries 0
 exp_fail open DEV NAME --test-passphrase --tries 4294967296
 
+# Option --key-encoding-base64
+exp_fail luksAddKey DEV --key-encoding-base64
+exp_fail luksDump DEV --key-encoding-base64
+exp_fail luksFormat DEV --key-encoding-base64
+exp_fail luksResume DEV --key-encoding-base64
+exp_fail open DEV --key-encoding-base64
+exp_pass reencrypt DEV --key-encoding-base64
+exp_fail reencrypt DEV --key-encoding-base64 --key-file F
+exp_fail resize DEV --key-encoding-base64
+
 cleanup
 exit 0

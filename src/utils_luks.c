@@ -7,6 +7,7 @@
  * Copyright (C) 2018-2026 Ondrej Kozina
  */
 
+#include "crypto_backend/crypto_backend.h"
 #include "cryptsetup.h"
 #include "cryptsetup_args.h"
 #include "utils_luks.h"
@@ -271,6 +272,54 @@ out:
 	return r;
 }
 
+/*
+ * Replace '*key' and '*key_size' with the base64-decoded form
+ *
+ * Decoding itself is delegated to the crypt_base64_decode()
+ * helper. That routine returns a plain malloc()'d buffer, so the
+ * decoded data is copied into crypt_safe_alloc() memory (and the
+ * intermediate buffer wiped) to keep the same handling
+ * as the rest of the key material in this file.
+ */
+static int unbase64_key(char **key, size_t *key_size)
+{
+	char *decoded = NULL, *safe_decoded = NULL;
+	size_t decoded_len = 0;
+	int r = 0;
+
+	if (!key || !*key || !key_size) {
+		log_err(_("Failed to decode base64: null pointers."));
+		return -EINVAL;
+	}
+
+	r = crypt_base64_decode(&decoded, &decoded_len, *key, *key_size);
+	if (r < 0) {
+		log_err(_("Failed to decode base64."));
+		return r;
+	}
+
+	/* The decoded buffer is a plain malloc()'d buffer.
+	 * Move it to a crypt_safe_alloc() memory buffer.
+	 * We add 1 extra byte, to be sure to have a buffer allocated
+	 * even if decoded_len is zero. */
+	safe_decoded = crypt_safe_alloc(decoded_len + 1);
+	if (!safe_decoded) {
+		log_err(_("Out of memory after decoding base64."));
+		crypt_safe_memzero(decoded, decoded_len);
+		free(decoded);
+		return -ENOMEM;
+	}
+
+	memcpy(safe_decoded, decoded, decoded_len);
+	crypt_safe_memzero(decoded, decoded_len);
+	free(decoded);
+
+	crypt_safe_free(*key);
+	*key = safe_decoded;
+	*key_size = decoded_len;
+	return 0;
+}
+
 int luks_init_keyslot_context(struct crypt_device *cd,
 			      const char *msg,
 			      bool verify, bool pwquality,
@@ -295,6 +344,15 @@ int luks_init_keyslot_context(struct crypt_device *cd,
 				  ARG_UINT32(OPT_TIMEOUT_ID), verify, pwquality, cd);
 		if (r < 0)
 			return r;
+
+		if (ARG_SET(OPT_KEY_ENCODING_BASE64_ID)) {
+			r = unbase64_key(&password, &passwordLen);
+			if (r < 0) {
+				crypt_safe_free(password);
+				return r;
+			}
+		}
+
 		r = crypt_keyslot_context_init_by_passphrase(cd, password, passwordLen, r_kc);
 		crypt_safe_free(password);
 	}

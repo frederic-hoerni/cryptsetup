@@ -3740,6 +3740,9 @@ static const char *verify_reencrypt(void)
 	if (ARG_UINT32(OPT_SECTOR_SIZE_ID) > MAX_SECTOR_SIZE)
 		return _("Unsupported encryption sector size.");
 
+	if (ARG_SET(OPT_KEY_FILE_ID) && ARG_SET(OPT_KEY_ENCODING_BASE64_ID))
+		return _("Options --key-file and --key-encoding-base64 cannot be combined.");
+
 	return NULL;
 }
 

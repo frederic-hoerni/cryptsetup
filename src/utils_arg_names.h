@@ -89,6 +89,7 @@
 #define OPT_JOURNAL_WATERMARK		"journal-watermark"
 #define OPT_KEEP_KEY			"keep-key"
 #define OPT_KEY_DESCRIPTION		"key-description"
+#define OPT_KEY_ENCODING_BASE64		"key-encoding-base64"
 #define OPT_KEY_FILE			"key-file"
 #define OPT_KEY_SIZE			"key-size"
 #define OPT_KEY_SLOT			"key-slot"

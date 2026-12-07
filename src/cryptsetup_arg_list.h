@@ -96,6 +96,8 @@ ARG(OPT_KEEP_KEY, '\0', POPT_ARG_NONE, N_("Do not change volume key"), NULL, CRY
 
 ARG(OPT_KEY_DESCRIPTION, '\0', POPT_ARG_STRING, N_("Keyring key description"), NULL, CRYPT_ARG_STRING, {}, OPT_KEY_DESCRIPTION_ACTIONS)
 
+ARG(OPT_KEY_ENCODING_BASE64, '\0', POPT_ARG_NONE, N_("Input keys are base64-encoded and are to be decoded to their binary value"), NULL, CRYPT_ARG_BOOL, {}, OPT_KEY_ENCODING_BASE64_ACTIONS)
+
 ARG(OPT_KEY_FILE, 'd', POPT_ARG_STRING, N_("Read the key from a file"), NULL, CRYPT_ARG_STRING, {}, {})
 
 ARG(OPT_KEY_SIZE, 's', POPT_ARG_STRING, N_("The size of the encryption key"), N_("BITS"), CRYPT_ARG_UINT32, {}, OPT_KEY_SIZE_ACTIONS)
